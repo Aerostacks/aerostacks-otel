@@ -1,0 +1,12 @@
+opentelemetry-api<2.0,>=1.28
+opentelemetry-sdk<2.0,>=1.28
+opentelemetry-exporter-otlp-proto-http<2.0,>=1.28
+
+[flask]
+opentelemetry-instrumentation-flask>=0.49b0
+
+[httpx]
+opentelemetry-instrumentation-httpx>=0.49b0
+
+[test]
+pytest>=8.2

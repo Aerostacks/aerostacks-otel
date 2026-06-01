@@ -1,0 +1,12 @@
+README.md
+pyproject.toml
+src/aerostacks_otel/__init__.py
+src/aerostacks_otel/_compat.py
+src/aerostacks_otel/_core.py
+src/aerostacks_otel/py.typed
+src/aerostacks_otel.egg-info/PKG-INFO
+src/aerostacks_otel.egg-info/SOURCES.txt
+src/aerostacks_otel.egg-info/dependency_links.txt
+src/aerostacks_otel.egg-info/requires.txt
+src/aerostacks_otel.egg-info/top_level.txt
+tests/test_otel.py
