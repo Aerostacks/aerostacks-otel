@@ -26,6 +26,7 @@ test = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "pytest" },
     { name = "ruff" },
 ]
 
@@ -42,7 +43,10 @@ requires-dist = [
 provides-extras = ["flask", "httpx", "test"]
 
 [package.metadata.requires-dev]
-dev = [{ name = "ruff", specifier = ">=0.15.16" }]
+dev = [
+    { name = "pytest", specifier = ">=9.0.3" },
+    { name = "ruff", specifier = ">=0.15.16" },
+]
 
 [[package]]
 name = "blinker"
