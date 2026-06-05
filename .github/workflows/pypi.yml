@@ -39,7 +39,7 @@ jobs:
       - name: Publish release distributions to PyPI
         run: |
           uv add devpi-client && 
-          uv run devpi use http://r2d2:3141/ && 
+          uv run devpi use http://devpi:3141/ && 
           uv run devpi login root --password ${{ secrets.DEVPI_PASSWORD }} && 
           uv run devpi upload
 
