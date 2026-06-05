@@ -18,7 +18,7 @@ import contextlib
 import sys
 
 if sys.version_info >= (3, 14):
-    from opentelemetry.context.contextvars_context import (  # noqa: E501
+    from opentelemetry.context.contextvars_context import (
         ContextVarsRuntimeContext,
     )
 

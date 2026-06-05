@@ -40,9 +40,7 @@ def test_resolve_signal_specific_overrides_generic(monkeypatch):
     from aerostacks_otel import resolve_otlp_endpoint
 
     monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://generic:1234")
-    monkeypatch.setenv(
-        "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "http://traces-only:5678"
-    )
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "http://traces-only:5678")
     assert resolve_otlp_endpoint("traces") == "http://traces-only:5678/v1/traces"
     assert resolve_otlp_endpoint("metrics") == "http://generic:1234/v1/metrics"
 
@@ -129,9 +127,9 @@ def test_register_post_otel_callback_runs_immediately_when_initialized():
 
 
 def test_setup_otel_bootstraps_resource_idempotently_and_drains_callbacks(caplog):
-    import aerostacks_otel._core as core
     from opentelemetry import trace
 
+    import aerostacks_otel._core as core
     from aerostacks_otel import register_post_otel_callback, setup_otel
 
     # Pre-register callbacks: one well-behaved, one raising.
