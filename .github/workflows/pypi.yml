@@ -36,10 +36,11 @@ jobs:
       
       - name: Install uv
         uses: astral-sh/setup-uv@v6
-      - name: Publish release distributions to PyPI
+      - name: Publish release distributions to devpi
         run: |
-          uv add devpi-client && 
-          uv run devpi use http://devpi:3141/ && 
-          uv run devpi login root --password ${{ secrets.DEVPI_PASSWORD }} && 
-          uv run devpi upload
+          uvx --from devpi-client devpi use http://devpi:3141/root/local
+          uvx --from devpi-client devpi login root --password "$DEVPI_PASSWORD"
+          uvx --from devpi-client devpi upload --no-vcs dist/*
+        env:
+          DEVPI_PASSWORD: ${{ secrets.DEVPI_PASSWORD }}
 
