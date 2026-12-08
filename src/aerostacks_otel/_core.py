@@ -99,7 +99,7 @@ def _setup_metrics(
     )
     from opentelemetry.metrics import set_meter_provider
     from opentelemetry.sdk.metrics import MeterProvider
-    from opentelemetry.sdk.metrics._internal.export import (
+    from opentelemetry.sdk.metrics.export import (
         PeriodicExportingMetricReader,
     )
 
@@ -116,10 +116,24 @@ def _setup_logs(
     handler_registrar: Callable[[logging.Handler], None] | None,
     log_level: int,
 ) -> None:
-    from opentelemetry._logs import set_logger_provider
-    from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
-    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-    from opentelemetry.sdk._logs._internal.export import BatchLogRecordProcessor
+    from opentelemetry.instrumentation.logging.handler import LoggingHandler
+
+    try:
+        from opentelemetry.logs import set_logger_provider
+    except ModuleNotFoundError as exc:
+        if exc.name != "opentelemetry.logs":
+            raise
+        # OpenTelemetry 1.45 still exposes logs through the underscored modules.
+        from opentelemetry._logs import set_logger_provider
+        from opentelemetry.exporter.otlp.proto.http._log_exporter import (
+            OTLPLogExporter,
+        )
+        from opentelemetry.sdk._logs import LoggerProvider
+        from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+    else:
+        from opentelemetry.exporter.otlp.proto.http.log_exporter import OTLPLogExporter
+        from opentelemetry.sdk.logs import LoggerProvider
+        from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
 
     provider = LoggerProvider(resource=resource)
     set_logger_provider(provider)
@@ -128,18 +142,12 @@ def _setup_logs(
     )
 
     class _BoundedFlushHandler(LoggingHandler):
-        """LoggingHandler with a bounded force_flush.
+        def flush(self) -> None:
+            provider.force_flush(timeout_millis=flush_timeout_millis)
 
-        Upstream LoggingHandler.flush blocks for up to 30s on shutdown, which
-        breaks request handling. Cap the flush at ``flush_timeout_millis``.
-        """
-
-        def flush(self) -> None:  # type: ignore[override]
-            if not isinstance(self._logger_provider, LoggerProvider):
-                return
-            self._logger_provider.force_flush(timeout_millis=flush_timeout_millis)
-
-    handler = _BoundedFlushHandler(level=log_level, logger_provider=provider)
+    handler = _BoundedFlushHandler(
+        level=log_level, logger_provider=provider, log_code_attributes=True
+    )
     if handler_registrar is not None:
         handler_registrar(handler)
     else:

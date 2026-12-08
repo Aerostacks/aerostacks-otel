@@ -126,8 +126,19 @@ def test_register_post_otel_callback_runs_immediately_when_initialized():
 # ---------------------------------------------------------------------------
 
 
-def test_setup_otel_bootstraps_resource_idempotently_and_drains_callbacks(caplog):
+def test_setup_otel_bootstraps_resource_idempotently_and_drains_callbacks(
+    caplog, monkeypatch
+):
+    import logging
+
     from opentelemetry import trace
+
+    try:
+        import opentelemetry.exporter.otlp.proto.http.log_exporter as log_exporter
+        from opentelemetry.sdk.logs.export import InMemoryLogRecordExporter
+    except ModuleNotFoundError:
+        from opentelemetry.exporter.otlp.proto.http import _log_exporter as log_exporter
+        from opentelemetry.sdk._logs.export import InMemoryLogRecordExporter
 
     import aerostacks_otel._core as core
     from aerostacks_otel import register_post_otel_callback, setup_otel
@@ -148,12 +159,30 @@ def test_setup_otel_bootstraps_resource_idempotently_and_drains_callbacks(caplog
     register_post_otel_callback(bad)
     assert len(core._POST_OTEL_CALLBACKS) == 2
 
+    exporter = InMemoryLogRecordExporter()
+    monkeypatch.setattr(log_exporter, "OTLPLogExporter", lambda **kwargs: exporter)
+    test_logger = logging.Logger("bootstrap-test", level=logging.DEBUG)
+
     setup_otel(
         service_name="bootstrap-svc",
         enable_metrics=False,
-        enable_logs=False,
+        enable_logs=True,
+        log_handler_registrar=test_logger.addHandler,
         resource_attributes={"probe.id": "probe-bootstrap"},
     )
+
+    (handler,) = test_logger.handlers
+    try:
+        test_logger.debug("below handler threshold")
+        test_logger.info("bootstrapped %s", "logs", extra={"probe.id": "test-probe"})
+        handler.flush()
+        (exported,) = exporter.get_finished_logs()
+        assert exported.log_record.body == "bootstrapped logs"
+        assert exported.log_record.attributes["probe.id"] == "test-probe"
+        assert exported.resource.attributes["service.name"] == "bootstrap-svc"
+    finally:
+        test_logger.removeHandler(handler)
+        handler.close()
 
     # Resource carries our extras.
     provider = trace.get_tracer_provider()
