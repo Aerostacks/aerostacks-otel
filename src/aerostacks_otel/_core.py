@@ -76,7 +76,7 @@ class _SpoolConfig:
 
     def sender(self, signal: str) -> SpoolingSender | None:
         """A sender spooling under ``<directory>/<signal>``, or None when
-        another process holds that directory."""
+        another process holds that directory or it cannot be created."""
         try:
             spool = Spool(
                 self.directory / signal,
@@ -89,6 +89,14 @@ class _SpoolConfig:
                 "without spooling",
                 signal,
                 self.directory / signal,
+            )
+            return None
+        except OSError as exc:
+            logger.warning(
+                "OTLP %s spool %s is unusable (%s); exporting without spooling",
+                signal,
+                self.directory / signal,
+                exc,
             )
             return None
         return SpoolingSender(signal, resolve_otlp_endpoint(signal), spool)
