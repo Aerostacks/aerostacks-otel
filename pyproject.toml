@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aerostacks-otel"
-version = "1.1.0"
+version = "1.1.1"
 description = "Shared OpenTelemetry bootstrap for Aerostacks Python services"
 readme = "README.md"
 requires-python = ">=3.10"

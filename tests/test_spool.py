@@ -305,3 +305,14 @@ def test_setup_otel_spools_metrics_and_traces_while_offline(tmp_path):
         for s in ss.spans
     ]
     assert span_names == ["offline-span"]
+
+
+def test_unusable_spool_dir_falls_back_to_plain_export(tmp_path, caplog):
+    from aerostacks_otel._core import _SpoolConfig
+
+    blocker = tmp_path / "file"
+    blocker.write_text("not a directory")
+    config = _SpoolConfig(blocker / "spool", 1024, 60)
+    with caplog.at_level("WARNING"):
+        assert config.sender("logs") is None
+    assert "unusable" in caplog.text

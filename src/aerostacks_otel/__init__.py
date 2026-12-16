@@ -33,4 +33,4 @@ __all__ = [
     "setup_otel",
 ]
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
