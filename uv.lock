@@ -4,7 +4,7 @@ requires-python = ">=3.10"
 
 [[package]]
 name = "aerostacks-otel"
-version = "1.0.1"
+version = "1.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "flask" },
@@ -12,6 +12,7 @@ dependencies = [
     { name = "opentelemetry-exporter-otlp-proto-http" },
     { name = "opentelemetry-instrumentation-logging" },
     { name = "opentelemetry-sdk" },
+    { name = "requests" },
 ]
 
 [package.optional-dependencies]
@@ -41,6 +42,7 @@ requires-dist = [
     { name = "opentelemetry-instrumentation-logging", specifier = ">=0.66b0" },
     { name = "opentelemetry-sdk", specifier = ">=1.45,<2.0" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.2" },
+    { name = "requests", specifier = ">=2.7" },
 ]
 provides-extras = ["flask", "httpx", "test"]
 

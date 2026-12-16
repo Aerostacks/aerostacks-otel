@@ -60,3 +60,34 @@ in the following order:
 
 If the resolved value already ends in `/v1/<signal>` it's used as-is;
 otherwise `/v1/<signal>` is appended.
+
+## Offline buffering (spool)
+
+A probe can be off the network for hours. The stock OTLP exporters keep a
+small in-memory queue and drop the rest, so that period never reaches Grafana.
+Pass `spool_dir` (or set `AEROSTACKS_OTEL_SPOOL_DIR`) to buffer it on disk:
+
+```python
+setup_otel(service_name="synapse", enable_logs=True, spool_dir="/logs/otel-spool")
+```
+
+- **Online:** each batch is posted directly, as without a spool. Nothing is
+  written to disk.
+- **Offline:** when a post fails with a connection error, a timeout, or HTTP
+  408/429/5xx, the encoded OTLP request goes to `<spool_dir>/<signal>/`
+  instead. While anything is waiting there, newer batches queue behind it so
+  backends receive them in order.
+- **Back online:** a background thread retries the oldest request with
+  backoff (1 s to 60 s) and drains the backlog oldest-first, keeping the
+  original timestamps. Requests left from before a restart or reboot are
+  sent too.
+- **Limits:** `spool_max_bytes` per signal (default 128 MiB) and
+  `spool_max_age_seconds` (default 7 days); the oldest requests are dropped
+  first. HTTP 4xx other than 408/429 means the collector will never accept
+  that request, so it is dropped rather than retried.
+- One process per spool directory (`flock`). A second process pointed at the
+  same directory logs a warning and exports without spooling.
+
+Backends must accept out-of-order data for the replay to land. On r2d2,
+Prometheus has `out_of_order_time_window: 7d` and Loki a one-week window
+(`ingester.max_chunk_age: 336h`); Tempo accepts old spans as they are.
