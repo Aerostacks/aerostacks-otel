@@ -6,6 +6,9 @@ Public API:
     resolve_otlp_endpoint() - shared endpoint resolution helper
     build_propagator()      - W3C TraceContext + Baggage composite
 
+``setup_otel(spool_dir=...)`` buffers telemetry on disk while the collector
+is unreachable and sends it once it is back (see ``_spool``).
+
 Importing this package applies the Python 3.14 detach() reentrancy
 patch as a side effect, so it must be imported before any module that
 constructs an OTel context.
@@ -30,4 +33,4 @@ __all__ = [
     "setup_otel",
 ]
 
-__version__ = "0.1.0"
+__version__ = "1.1.0"
