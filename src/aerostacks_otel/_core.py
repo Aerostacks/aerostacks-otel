@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from opentelemetry import trace
 from opentelemetry.baggage.propagation import W3CBaggagePropagator
+from opentelemetry.exporter.otlp.proto.http import Compression
 from opentelemetry.propagate import set_global_textmap
 from opentelemetry.propagators.composite import CompositePropagator
 from opentelemetry.propagators.textmap import TextMapPropagator
@@ -131,7 +132,9 @@ def _setup_tracing(resource: Resource, spool: _SpoolConfig | None) -> None:
 
     sender = spool.sender("traces") if spool else None
     if sender is None:
-        exporter = OTLPSpanExporter(endpoint=resolve_otlp_endpoint("traces"))
+        exporter = OTLPSpanExporter(
+            endpoint=resolve_otlp_endpoint("traces"), compression=Compression.Gzip
+        )
     else:
 
         class _SpoolingSpanExporter(OTLPSpanExporter):
@@ -176,7 +179,9 @@ def _setup_metrics(
 
     sender = spool.sender("metrics") if spool else None
     if sender is None:
-        exporter = OTLPMetricExporter(endpoint=resolve_otlp_endpoint("metrics"))
+        exporter = OTLPMetricExporter(
+            endpoint=resolve_otlp_endpoint("metrics"), compression=Compression.Gzip
+        )
     else:
 
         class _SpoolingMetricExporter(OTLPMetricExporter):
@@ -234,7 +239,9 @@ def _setup_logs(
 
     sender = spool.sender("logs") if spool else None
     if sender is None:
-        exporter = OTLPLogExporter(endpoint=resolve_otlp_endpoint("logs"))
+        exporter = OTLPLogExporter(
+            endpoint=resolve_otlp_endpoint("logs"), compression=Compression.Gzip
+        )
     else:
 
         class _SpoolingLogExporter(OTLPLogExporter):

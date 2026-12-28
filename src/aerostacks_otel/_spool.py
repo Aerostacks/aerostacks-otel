@@ -30,6 +30,7 @@ from __future__ import annotations
 import collections
 import contextlib
 import fcntl
+import gzip
 import logging
 import os
 import threading
@@ -177,6 +178,7 @@ class SpoolingSender:
         self.timeout_seconds = timeout_seconds
         self._session = session or requests.Session()
         self._session.headers.setdefault("Content-Type", "application/x-protobuf")
+        self._session.headers["Content-Encoding"] = "gzip"
         self._wake = threading.Event()
         self._stop = threading.Event()
         self._offline = len(spool) > 0
@@ -211,9 +213,12 @@ class SpoolingSender:
 
     def _post(self, payload: bytes) -> str:
         """'ok', 'drop' (the collector rejected it for good) or 'retry'."""
+        # Compressed here, not in the spool: requests an earlier version spooled
+        # are plain.
+        body = gzip.compress(payload, mtime=0)
         try:
             response = self._session.post(
-                self.endpoint, data=payload, timeout=self.timeout_seconds
+                self.endpoint, data=body, timeout=self.timeout_seconds
             )
         except requests.RequestException:
             return "retry"
