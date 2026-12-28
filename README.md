@@ -61,6 +61,11 @@ in the following order:
 If the resolved value already ends in `/v1/<signal>` it's used as-is;
 otherwise `/v1/<signal>` is appended.
 
+## Compression
+
+Every OTLP request is sent gzip-compressed, about a tenth of its size: probes
+export over mobile data.
+
 ## Offline buffering (spool)
 
 A probe can be off the network for hours. The stock OTLP exporters keep a

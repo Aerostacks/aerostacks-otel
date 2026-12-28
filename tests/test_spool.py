@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import http.server
 import os
 import socket
@@ -28,6 +29,8 @@ class Collector:
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_POST(self) -> None:
                 body = self.rfile.read(int(self.headers["Content-Length"]))
+                assert self.headers["Content-Encoding"] == "gzip"
+                body = gzip.decompress(body)
                 if collector.status == 200:
                     collector.received.append((self.path, body))
                 self.send_response(collector.status)
